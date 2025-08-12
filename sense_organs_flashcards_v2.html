@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Sense Organs &amp; Sensory Physiology &mdash; Flashcards</title>
+<style>
+  :root{
+    --bg: #0ea5e9;
+    --bg2:#8b5cf6;
+    --surface: #ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --accent:#2563eb;
+    --good:#16a34a;
+    --warn:#ef4444;
+    --shadow: 0 10px 30px rgba(2,6,23,0.18);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --surface:#0b1220;
+      --ink:#e5e7eb;
+      --muted:#9aa3b2;
+      --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial;
+    color:var(--ink);
+    background: linear-gradient(135deg,var(--bg),var(--bg2)) fixed;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+  header{
+    padding:12px 16px;
+    color:#fff;
+  }
+  .title{font-weight:800;font-size:22px;letter-spacing:.2px}
+  .wrap{
+    width:100%;max-width:860px;margin:0 auto;
+  }
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px
+  }
+  select, button{
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.2);
+    color:#fff;
+    padding:10px 12px;border-radius:12px;font-size:15px;backdrop-filter: blur(6px);
+  }
+  button.solid{background:#111827;color:#fff;border-color:transparent}
+  main{flex:1; display:flex; align-items:center; justify-content:center; padding:20px}
+  .card-shell{
+    width:min(94vw,820px);
+  }
+  .stats{
+    display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px;color:#fff;font-size:14px
+  }
+  .chip{background:rgba(255,255,255,.22);padding:6px 10px;border-radius:999px}
+  .card{
+    position:relative;
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    min-height:360px;
+    transform-style:preserve-3d;
+    transition:transform .5s ease;
+    padding:22px;
+    cursor:pointer;
+  }
+  .card.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;padding:24px;backface-visibility:hidden;
+    display:flex;flex-direction:column;justify-content:center;gap:14px
+  }
+  .face .cat{
+    align-self:flex-start;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;
+    padding:6px 10px;border-radius:999px;font-size:12px
+  }
+  .q{font-size:22px;line-height:1.3}
+  .a{font-size:20px;line-height:1.3}
+  .hint{color:var(--muted);font-size:13px}
+  .back{transform:rotateY(180deg)}
+  .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+  .controls button{
+    padding:14px 12px;border-radius:12px;border:0;font-weight:700;
+    box-shadow:var(--shadow); color:#fff;
+  }
+  .controls .review{background:var(--warn)}
+  .controls .flip{background:var(--accent)}
+  .controls .known{background:var(--good)}
+  footer{color:#e2e8f0;text-align:center;font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title">Sense Organs &amp; Sensory Physiology &mdash; Flashcards</div>
+    <div class="toolbar">
+      <select id="category" aria-label="Category">
+        <option value="All">All Categories</option>
+        <option>Eye</option>
+        <option>Ear / Hearing</option>
+        <option>Vestibular</option>
+        <option>Taste (Gustation)</option>
+        <option>Smell (Olfaction)</option>
+        <option>Touch / Somatosensory</option>
+        <option>General Physiology</option>
+      </select>
+      <button id="shuffle">Shuffle</button>
+      <button id="reset" class="solid">Reset Progress</button>
+    </div>
+    <div class="stats">
+      <div class="chip" id="stat-remaining">Remaining: 0</div>
+      <div class="chip" id="stat-known">I knew: 0</div>
+      <div class="chip" id="stat-review">Review: 0</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card-shell wrap">
+    <div class="card" id="card">
+      <div class="face front">
+        <span class="cat" id="cat-front"></span>
+        <div class="q" id="q">Tap &ldquo;Shuffle&rdquo; to begin.</div>
+        <div class="hint">Tip: tap card to flip. Swipe left for &ldquo;Need Review&rdquo; or right for &ldquo;I Knew It&rdquo;.</div>
+      </div>
+      <div class="face back">
+        <span class="cat" id="cat-back"></span>
+        <div class="a" id="a"></div>
+        <div class="hint">Mark as &ldquo;Need Review&rdquo; if this was tough so it reappears sooner.</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="review" id="btn-review">Need Review</button>
+      <button class="flip" id="btn-flip">Flip</button>
+      <button class="known" id="btn-known">I Knew It</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Works offline. Progress is saved locally on this device (localStorage). Add to Home Screen on iOS for a full-screen experience.
+</footer>
+
+<script>
+// ===== DATA =====
+const CARDS = [
+  // Eye
+  {id:'eye1', cat:'Eye', q:'Correct path of light to photoreceptors?', a:'Cornea &rarr; Aqueous humor &rarr; Pupil &rarr; Lens &rarr; Vitreous humor &rarr; Retina (rods &amp; cones).'},
+  {id:'eye2', cat:'Eye', q:'Which structure controls pupil size?', a:'Iris (sphincter &amp; dilator pupillae muscles).'},
+  {id:'eye3', cat:'Eye', q:'Accommodation for NEAR focus: what do ciliary muscles &amp; lens do?', a:'Ciliary muscles contract &rarr; zonules slacken &rarr; lens rounds (thicker).'},
+  {id:'eye4', cat:'Eye', q:'Rods vs. cones &mdash; main functions?', a:'Rods: dim light, no color, low acuity. Cones: color vision, bright light, high acuity (dense at fovea).'},
+  {id:'eye5', cat:'Eye', q:'Fovea centralis significance?', a:'Greatest visual acuity; high cone density; light has a more direct path to photoreceptors.'},
+  {id:'eye6', cat:'Eye', q:'Why is the optic disc a blind spot?', a:'Axons of ganglion cells exit as the optic nerve &mdash; no photoreceptors present.'},
+  {id:'eye7', cat:'Eye', q:'Phototransduction: dark vs. light?', a:'Dark: cGMP high &rarr; Na⁺/Ca²⁺ channels open &rarr; depolarized (dark current). Light: rhodopsin activates &rarr; ↓cGMP &rarr; channels close &rarr; hyperpolarization.'},
+  {id:'eye8', cat:'Eye', q:'Aqueous vs. vitreous humor?', a:'Aqueous: watery fluid in anterior chamber; drains via trabecular meshwork. Vitreous: gel filling posterior segment; maintains shape.'},
+  {id:'eye9', cat:'Eye', q:'Myopia vs. hyperopia basics?', a:'Myopia: focal point in front of retina &rarr; concave (minus) lenses. Hyperopia: focal point behind retina &rarr; convex (plus) lenses.'},
+  {id:'eye10', cat:'Eye', q:'Astigmatism cause?', a:'Uneven corneal/lens curvature &rarr; different meridians focus differently; corrected with cylindrical lenses.'},
+
+  // Ear / Hearing
+  {id:'ear1', cat:'Ear / Hearing', q:'Sound path outer &rarr; inner ear?', a:'Pinna &rarr; Ear canal &rarr; Tympanic membrane &rarr; Ossicles (malleus, incus, stapes) &rarr; Oval window &rarr; Cochlea.'},
+  {id:'ear2', cat:'Ear / Hearing', q:'Primary role of ossicles?', a:'Impedance matching &amp; amplification from air to fluid; transmit vibrations to oval window.'},
+  {id:'ear3', cat:'Ear / Hearing', q:'Pitch encoding mechanism?', a:'Place coding along basilar membrane: base (stiff) = high freq; apex (floppy) = low freq.'},
+  {id:'ear4', cat:'Ear / Hearing', q:'Loudness coding?', a:'Increased hair-cell activation &rarr; higher firing rates and recruitment of more fibers.'},
+  {id:'ear5', cat:'Ear / Hearing', q:'Organ of Corti components?', a:'Inner/outer hair cells, tectorial membrane, supporting cells atop basilar membrane.'},
+  {id:'ear6', cat:'Ear / Hearing', q:'Round window function?', a:'Pressure release for fluid displacement in cochlea; moves opposite oval window.'},
+  {id:'ear7', cat:'Ear / Hearing', q:'Stapedius reflex protects from?', a:'Loud, sustained sounds (contracts to damp stapes motion).'},
+  {id:'ear8', cat:'Ear / Hearing', q:'Eustachian tube purpose?', a:'Equalizes middle-ear pressure with nasopharynx.'},
+
+  // Vestibular
+  {id:'vest1', cat:'Vestibular', q:'Semicircular canals detect &hellip;', a:'Angular (rotational) acceleration; hair cells in ampullae within the cupula.'},
+  {id:'vest2', cat:'Vestibular', q:'Utricle &amp; saccule detect &hellip;', a:'Linear acceleration &amp; head tilt; otolith organs with calcium carbonate crystals.'},
+  {id:'vest3', cat:'Vestibular', q:'Vestibulo-ocular reflex (VOR) purpose?', a:'Stabilizes gaze during head movement by producing compensatory eye movements.'},
+
+  // Taste (Gustation)
+  {id:'taste1', cat:'Taste (Gustation)', q:'Five primary taste modalities?', a:'Sweet, salty, sour, bitter, umami.'},
+  {id:'taste2', cat:'Taste (Gustation)', q:'Cranial nerves carrying taste?', a:'VII (facial, ant. 2/3 tongue), IX (glossopharyngeal, post. 1/3), X (vagus, epiglottis).'},
+  {id:'taste3', cat:'Taste (Gustation)', q:'Central gustatory pathway relays?', a:'Nucleus of the solitary tract (medulla) &rarr; VPM thalamus &rarr; gustatory cortex (insula).'},
+  {id:'taste4', cat:'Taste (Gustation)', q:'Papillae with taste buds?', a:'Fungiform (tip/front), Foliate (sides), Circumvallate (back). Filiform lack taste buds.'},
+  {id:'taste5', cat:'Taste (Gustation)', q:'Transduction basics: salty &amp; sour vs. sweet/umami/bitter?', a:'Salty (Na⁺ channels) &amp; sour (H⁺-sensitive channels). Sweet/umami/bitter use GPCRs (T1R/T2R) &rarr; second messengers.'},
+
+  // Smell (Olfaction)
+  {id:'olf1', cat:'Smell (Olfaction)', q:'Olfactory pathway uniqueness?', a:'Signals go from olfactory receptor neurons to olfactory bulb &amp; cortex without first relaying in the thalamus.'},
+  {id:'olf2', cat:'Smell (Olfaction)', q:'Where are olfactory receptors located?', a:'Olfactory epithelium in nasal cavity; axons pass through cribriform plate to olfactory bulb glomeruli.'},
+  {id:'olf3', cat:'Smell (Olfaction)', q:'Primary olfactory (piriform) cortex function?', a:'Initial odor identification/representation; links to limbic areas for emotion/memory.'},
+
+  // Touch / Somatosensory
+  {id:'touch1', cat:'Touch / Somatosensory', q:'Meissner corpuscles detect &hellip;', a:'Light touch/“flutter”, low-frequency vibration; small receptive fields (rapidly adapting).'},
+  {id:'touch2', cat:'Touch / Somatosensory', q:'Pacinian corpuscles detect &hellip;', a:'Deep pressure &amp; high-frequency vibration; large receptive fields (rapidly adapting).'},
+  {id:'touch3', cat:'Touch / Somatosensory', q:'Merkel cells detect &hellip;', a:'Edges, form, texture; fine detail (slowly adapting).'},
+  {id:'touch4', cat:'Touch / Somatosensory', q:'Ruffini endings detect &hellip;', a:'Skin stretch &amp; finger position (slowly adapting).'},
+  {id:'touch5', cat:'Touch / Somatosensory', q:'Two-point discrimination best where &amp; why?', a:'Fingerpads/lips due to high receptor density &amp; small receptive fields.'},
+  {id:'touch6', cat:'Touch / Somatosensory', q:'Nociceptors fiber types?', a:'Aδ (fast, sharp pain) and C fibers (slow, dull/aching).'},
+  {id:'touch7', cat:'Touch / Somatosensory', q:'Lateral inhibition purpose?', a:'Enhances contrast &amp; spatial acuity by inhibiting neighboring pathways.'},
+
+  // General
+  {id:'gen1', cat:'General Physiology', q:'Sensory transduction definition?', a:'Conversion of a stimulus into electrical signals in sensory receptors.'},
+  {id:'gen2', cat:'General Physiology', q:'Receptive field meaning?', a:'Region where a stimulus alters the firing of a given sensory neuron.'},
+  {id:'gen3', cat:'General Physiology', q:'Sensory adaptation example?', a:'Reduced response to constant stimulus (e.g., a smell fading after minutes).'},
+  {id:'gen4', cat:'General Physiology', q:'Labeled line principle?', a:'Distinct neural pathways encode specific modalities; the brain interprets activity by the pathway activated.'},
+  {id:'gen5', cat:'General Physiology', q:'Threshold vs. intensity coding?', a:'Threshold: minimal detectable stimulus; intensity: firing rate &amp; number of active receptors.'}
+];
+
+// ===== STATE =====
+const STORAGE_KEY = 'sense_organs_flashcards_v2';
+let order = [];
+let idx = 0;
+let flipped = false;
+let filter = 'All';
+let progress = { known: {}, review: {} };
+
+// ===== STORAGE =====
+function loadProgress(){ try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw) progress = JSON.parse(raw);}catch(e){} }
+function saveProgress(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+
+// ===== HELPERS =====
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+function eligible(){ return CARDS.filter(c => filter==='All' || c.cat===filter); }
+function buildOrder(){
+  const pool = eligible().map(c=>c.id);
+  const unseen = pool.filter(id => !(id in progress.known) && !(id in progress.review));
+  const toReview = pool.filter(id => progress.review[id]);
+  const known = pool.filter(id => progress.known[id] && !progress.review[id]);
+  order = [...shuffle(unseen), ...shuffle(toReview), ...shuffle(known)];
+  if(order.length===0){ order = shuffle(pool.slice()); } // fallback so it never shows 0
+  idx = 0;
+}
+function card(){ return CARDS.find(c => c.id === order[idx]); }
+function updateStats(){
+  const pool = eligible().map(c=>c.id);
+  const remaining = Math.max(order.length - idx, 0);
+  const knownCount = pool.filter(id => progress.known[id]).length;
+  const reviewCount = pool.filter(id => progress.review[id]).length;
+  document.getElementById('stat-remaining').textContent = 'Remaining: ' + remaining;
+  document.getElementById('stat-known').textContent = 'I knew: ' + knownCount;
+  document.getElementById('stat-review').textContent = 'Review: ' + reviewCount;
+}
+
+// ===== RENDER =====
+function render(){
+  const el = document.getElementById('card');
+  if(idx >= order.length){
+    document.getElementById('q').innerHTML = '<b>All done in this set!</b><br>Choose another category or Shuffle.';
+    document.getElementById('a').innerHTML = 'Great work! Use Shuffle to keep practicing.';
+    document.getElementById('cat-front').textContent = filter;
+    document.getElementById('cat-back').textContent = filter;
+    el.classList.remove('flipped'); flipped=false;
+    updateStats(); return;
+  }
+  const c = card();
+  document.getElementById('q').textContent = c.q;
+  document.getElementById('a').innerHTML = c.a;
+  document.getElementById('cat-front').textContent = c.cat;
+  document.getElementById('cat-back').textContent = c.cat;
+  if(flipped) el.classList.add('flipped'); else el.classList.remove('flipped');
+  updateStats();
+}
+
+// ===== ACTIONS =====
+function flip(){ flipped=!flipped; render(); if(navigator.vibrate) navigator.vibrate(10); }
+function markKnown(){ progress.known[card().id] = true; progress.review[card().id] = false; saveProgress(); next(); }
+function markReview(){ progress.review[card().id] = true; saveProgress(); next(true); }
+function next(priority=false){
+  flipped=false;
+  if(!priority){ idx++; }
+  else {
+    const id = order[idx];
+    order.splice(idx,1);
+    const at = Math.min(idx+3, order.length);
+    order.splice(at, 0, id);
+  }
+  render();
+}
+function shuffleDeck(){ buildOrder(); flipped=false; render(); }
+function changeCat(cat){ filter=cat; buildOrder(); flipped=false; render(); }
+function resetAll(){ if(confirm('Reset all progress?')){ progress={known:{},review:{}}; saveProgress(); buildOrder(); flipped=false; render(); } }
+
+// ===== INPUT =====
+let startX=null;
+document.getElementById('card').addEventListener('touchstart', e=>{ startX = e.changedTouches[0].clientX; }, {passive:true});
+document.getElementById('card').addEventListener('touchend', e=>{
+  if(startX===null) return;
+  const dx = e.changedTouches[0].clientX - startX;
+  if(Math.abs(dx) > 60){ if(dx>0) markKnown(); else markReview(); } else { flip(); }
+  startX=null;
+});
+document.getElementById('card').addEventListener('click', flip);
+document.getElementById('btn-flip').addEventListener('click', flip);
+document.getElementById('btn-known').addEventListener('click', markKnown);
+document.getElementById('btn-review').addEventListener('click', markReview);
+document.getElementById('shuffle').addEventListener('click', shuffleDeck);
+document.getElementById('reset').addEventListener('click', resetAll);
+document.getElementById('category').addEventListener('change', e=> changeCat(e.target.value));
+document.addEventListener('keydown', e=>{
+  if(e.key===' '){ e.preventDefault(); flip(); }
+  if(e.key==='ArrowRight'){ e.preventDefault(); markKnown(); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); markReview(); }
+});
+
+// ===== INIT =====
+loadProgress();
+buildOrder();
+render();
+</script>
+</body>
+</html>
